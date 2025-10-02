@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapx - Enterprise Automation & Integration Platform</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'synapx-dark': '#1e293b',    // slate-800
+                        'synapx-accent': '#06b6d4',  // cyan-500 (Brand highlights)
+                        'synapx-white': '#ffffff',   // Pure white background
+                        'synapx-light-bg': '#f8fafc',// slate-50
+                        'synapx-green': '#10b981', 
+                        'synapx-amber': '#f59e0b', 
+                        'synapx-red': '#ef4444', 
+                        'synapx-blue': '#3b82f6',  
+                        'header-bg': '#ffffff', // Set to white for clean look
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Base Styles and Layout Utility */
+        .scroll-section {
+            scroll-snap-align: start;
+        }
+
+        /* Visualization Container Styles */
+        #dataStreamCanvas {
+            display: block; 
+            margin: 0 auto; 
+            z-index: 10; 
+            background-color: transparent; 
+        }
+        .hero-content {
+            position: relative;
+            z-index: 20; 
+            padding-top: 5rem; 
+            padding-bottom: 5rem;
+        }
+
+        /* CSS Mask for the Canvas Visualization to create a horizontal fade effect */
+        .fade-container {
+            position: relative;
+            width: 100%;
+            max-width: 50rem; 
+            height: 12rem; 
+            margin: 0 auto; 
+            -webkit-mask-image: linear-gradient(to right, 
+                rgba(255, 255, 255, 0) 0%,   
+                rgba(255, 255, 255, 1) 5%,  
+                rgba(255, 255, 255, 1) 95%,  
+                rgba(255, 255, 255, 0) 100%  
+            );
+            mask-image: linear-gradient(to right, 
+                rgba(255, 255, 255, 0) 0%, 
+                rgba(255, 255, 255, 1) 5%, 
+                rgba(255, 255, 255, 1) 95%, 
+                rgba(255, 255, 255, 0) 100%
+            );
+        }
+
+        /* Logo styling for the client strip section */
+        .logo-filter {
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+        .logo-filter:hover {
+            opacity: 1;
+        }
+        
+        /* Custom logo styling (to match the blue icon/text) */
+        .synapx-logo-icon {
+            /* Placeholder for the blue icon */
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background-color: var(--synapx-blue); 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        /* Add a utility class for the centered nav on large screens */
+        .nav-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+    </style>
+</head>
+<body class="bg-synapx-white text-synapx-dark font-sans" style="scroll-behavior: smooth;">
+
+    <nav class="bg-header-bg shadow-sm sticky top-0 z-50 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center relative">
+            
+            <a href="#" class="flex items-center">
+                <span class="synapx-logo-icon">S</span>
+                <span class="text-2xl font-extrabold text-synapx-dark tracking-tight">synapx</span>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-10 text-synapx-dark font-medium nav-center">
+                <a href="#" class="pb-1 border-b-2 border-synapx-accent font-semibold text-synapx-dark">Home</a>
+                <a href="#" class="hover:text-synapx-accent transition">IA</a>
+                <a href="#" class="hover:text-synapx-accent transition">Synapx Center</a>
+                <a href="#" class="hover:text-synapx-accent transition">Login</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="#" class="text-gray-500 hover:text-synapx-dark transition flex items-center space-x-1 text-sm font-medium">
+                    <i class="fa-solid fa-globe"></i>
+                    <span>Language</span>
+                </a>
+                
+                <a href="#" class="text-xl text-gray-500 hover:text-synapx-dark transition">
+                    <i class="fa-solid fa-user-circle"></i>
+                </a>
+
+                <a href="#demo" class="px-5 py-2 bg-synapx-dark text-white font-medium rounded-lg hover:bg-gray-700 transition duration-300 hidden md:block">
+                    Speak With Us
+                </a>
+            </div>
+        </div>
+    </nav>
+    <header class="relative bg-synapx-white flex flex-col items-center justify-center overflow-hidden border-b border-gray-100 scroll-section">
+        
+        <div class="hero-content text-center max-w-5xl px-6 text-synapx-dark">
+            <h1 class="text-6xl md:text-8xl font-extrabold tracking-tight mb-8">
+                ACHIEVE THE EXTRAORDINARY
+            </h1>
+            
+            <div class="fade-container mt-8"> 
+                <canvas id="dataStreamCanvas" class="w-full h-full"></canvas>
+            </div>
+            
+            <p class="text-xl md:text-2xl font-light mt-12 mb-12 max-w-3xl mx-auto text-gray-700">
+                <span class="font-bold text-synapx-dark">Synapx: The Enterprise Automation Hub.</span> Transform complexity into <span class="font-semibold text-synapx-accent">clear, actionable insights</span> and flawless workflows, in real-time.
+            </p>
+            <div class="space-x-6">
+                <a href="#demo" class="inline-block px-10 py-4 bg-synapx-accent text-white text-xl font-bold rounded-full hover:bg-cyan-600 transition duration-300 shadow-xl">
+                    Book a Free Consultation
+                </a>
+            </div>
+        </div>
+    </header>
+
+---
+    <section class="py-20 bg-synapx-white border-b border-gray-100 scroll-section">
+        <div class="max-w-7xl mx-auto px-6 text-center">
+            <p class="text-lg font-medium text-gray-500 uppercase tracking-widest mb-8">
+                Trusted by Forward-Thinking Leaders
+            </p>
+            <div class="flex flex-wrap justify-center items-center gap-x-12 gap-y-8 opacity-75">
+                <img src="https://placehold.co/100x30/f8fafc/1e293b?text=ENGAGECO" onerror="this.onerror=null;this.src='https://placehold.co/100x30/f8fafc/1e293b?text=ENGAGECO'" alt="Logo 1" class="h-6 md:h-8 logo-filter">
+                <img src="https://placehold.co/100x30/f8fafc/1e293b?text=NOMADS" onerror="this.onerror=null;this.src='https://placehold.co/100x30/f8fafc/1e293b?text=NOMADS'" alt="Logo 2" class="h-6 md:h-8 logo-filter">
+                <img src="https://placehold.co/100x30/f8fafc/1e293b?text=BIG+BRANDS" onerror="this.onerror=null;this.src='https://placehold.co/100x30/f8fafc/1e293b?text=BIG+BRANDS'" alt="Logo 3" class="h-6 md:h-8 logo-filter">
+                <img src="https://placehold.co/100x30/f8fafc/1e293b?text=ZELLO" onerror="this.onerror=null;this.src='https://placehold.co/100x30/f8fafc/1e293b?text=ZELLO'" alt="Logo 4" class="h-6 md:h-8 logo-filter">
+                <img src="https://placehold.co/100x30/f8fafc/1e293b?text=GLOBEMART" onerror="this.onerror=null;this.src='https://placehold.co/100x30/f8fafc/1e293b?text=GLOBEMART'" alt="Logo 5" class="h-6 md:h-8 logo-filter">
+            </div>
+        </div>
+    </section>
+
+---
+    <section class="py-28 md:py-40 bg-synapx-white scroll-section">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-5xl md:text-6xl font-extrabold text-center mb-16">
+                Unify Your Stack. Multiply Your Output.
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="p-10 md:p-12 bg-synapx-light-bg rounded-3xl shadow-xl transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                    <span class="text-2xl font-bold text-gray-500 mb-4 block">THE CHALLENGE</span>
+                    <h3 class="text-4xl font-extrabold mb-6">
+                        Data Stagnation and Process Friction
+                    </h3>
+                    <p class="text-lg text-gray-600 mb-6">
+                        Your ERP, CRM, and Finance systems are isolated islands. Data is manually copied, errors compound, and processes stall, costing valuable time and preventing scalability.
+                    </p>
+                    <ul class="space-y-3 text-lg text-gray-600">
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Fragmented Control</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> High Manual Effort</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Slow Response Times</li>
+                    </ul>
+                </div>
+
+                <div class="p-10 md:p-12 bg-synapx-accent text-white rounded-3xl shadow-xl transition duration-500 hover:shadow-2xl hover:scale-[1.01]">
+                    <span class="text-2xl font-bold mb-4 block opacity-80">THE SYNAPX SOLUTION</span>
+                    <h3 class="text-4xl font-extrabold mb-6">
+                        Seamless Integration, Flawless Flow
+                    </h3>
+                    <p class="text-lg opacity-90 mb-6">
+                        Synapx acts as the brain for your enterprise, connecting every system via APIs to automate flows, eliminate manual tasks, and achieve true operational autonomy 24/7.
+                    </p>
+                    <ul class="space-y-3 text-lg opacity-90">
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-synapx-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Real-Time Data Sync</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-synapx-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Zero Human Error</li>
+                        <li class="flex items-center"><svg class="w-5 h-5 mr-2 text-synapx-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Infinite Scalability</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+---
+    <section class="py-28 md:py-40 bg-synapx-light-bg scroll-section">
+        <div class="max-w-6xl mx-auto px-6">
+            <p class="text-lg font-medium text-synapx-accent uppercase tracking-widest mb-2 text-center">PLATFORM SOLUTIONS</p>
+            <h2 class="text-4xl md:text-5xl font-bold mb-16 text-center">
+                Your Automation, Engineered for Excellence.
+            </h2>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-synapx-white p-8 rounded-2xl shadow-lg text-center flex flex-col items-center">
+                    <svg class="w-16 h-16 text-synapx-blue mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10m-4-2h4m-4 2h4M9 5h6m-6 4v4m0 4h6m-6 0h6m6-10v10m4-2h-4m4 2h-4"></path>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-4">
+                        API Integration Hub
+                    </h3>
+                    <p class="text-base text-gray-600 mb-6 flex-grow">
+                        Connect all your existing systems—ERPs, CRMs, and APIs—into a single, unified structure. Eliminate data silos.
+                    </p>
+                    <a href="#" class="text-synapx-accent font-semibold flex items-center hover:underline">
+                        Learn More 
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
+
+                <div class="bg-synapx-white p-8 rounded-2xl shadow-lg text-center flex flex-col items-center">
+                    <svg class="w-16 h-16 text-synapx-blue mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 5h.582m-4.041 2.476A8.003 8.003 0 0020.582 15m0 0H15"></path>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-4">
+                        End-to-End Automation
+                    </h3>
+                    <p class="text-base text-gray-600 mb-6 flex-grow">
+                        Automate entire workflows, from inquiry to invoicing. Our platform handles every micro-task with precision.
+                    </p>
+                    <a href="#" class="text-synapx-accent font-semibold flex items-center hover:underline">
+                        Explore Use Cases 
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
+
+                <div class="bg-synapx-white p-8 rounded-2xl shadow-lg text-center flex flex-col items-center">
+                    <svg class="w-16 h-16 text-synapx-blue mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4H5a2 2 0 01-2-2V5z"></path>
+                    </svg>
+                    <h3 class="text-xl font-bold mb-4">
+                        Service Intelligence
+                    </h3>
+                    <p class="text-base text-gray-600 mb-6 flex-grow">
+                        Connect chat, WhatsApp, and email directly to back-end systems to execute real-time actions and resolve queries instantly.
+                    </p>
+                    <a href="#" class="text-synapx-accent font-semibold flex items-center hover:underline">
+                        See Capabilities 
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </a>
+                </div>
+            </div>
+            </div>
+    </section>
+
+---
+    <section class="py-28 md:py-40 bg-synapx-white scroll-section">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                Our Strategic Automation Process
+            </h2>
+            <p class="text-xl text-gray-600 mb-16 max-w-3xl mx-auto">
+                Technology without strategy is waste. We ensure your automation delivers measurable results.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-10">
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-full bg-synapx-accent/20 border-4 border-synapx-accent">
+                        <span class="text-3xl font-extrabold text-synapx-dark">1</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Identify</h3>
+                    <p class="text-gray-600">
+                        Map all existing processes, locate critical bottlenecks, and quantify opportunities for efficiency gains across all departments.
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-full bg-synapx-accent/20 border-4 border-synapx-accent">
+                        <span class="text-3xl font-extrabold text-synapx-dark">2</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Organize</h3>
+                    <p class="text-gray-600">
+                        Redesign the core workflows. We define the most efficient path for data and processes to flow between systems and teams.
+                    </p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-full bg-synapx-accent/20 border-4 border-synapx-accent">
+                        <span class="text-3xl font-extrabold text-synapx-dark">3</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">Automate</h3>
+                    <p class="text-gray-600">
+                        Implement the Synapx platform to execute the new workflows, ensuring traceability, zero errors, and continuous 24/7 operation.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+---
+    <section class="py-28 md:py-32 bg-synapx-light-bg scroll-section">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-4xl md:text-5xl font-bold text-center mb-12">
+                Proven Across Diverse Industries
+            </h2>
+            
+            <div class="flex flex-wrap justify-center gap-4">
+                <span class="px-5 py-2 text-lg rounded-full bg-synapx-accent text-white font-medium shadow-md">Finance</span>
+                <span class="px-5 py-2 text-lg rounded-full border border-gray-300 text-synapx-dark hover:bg-gray-100 transition shadow-sm">Retail & E-commerce</span>
+                <span class="px-5 py-2 text-lg rounded-full border border-gray-300 text-synapx-dark hover:bg-gray-100 transition shadow-sm">Logistics & Supply Chain</span>
+                <span class="px-5 py-2 text-lg rounded-full border border-gray-300 text-synapx-dark hover:bg-gray-100 transition shadow-sm">Healthcare</span>
+                <span class="px-5 py-2 text-lg rounded-full border border-gray-300 text-synapx-dark hover:bg-gray-100 transition shadow-sm">Utilities</span>
+            </div>
+        </div>
+    </section>
+
+---
+    <footer id="demo" class="bg-synapx-dark pt-28 pb-8 text-white scroll-section">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-12 mb-16 border-b border-gray-700 pb-10">
+                <div>
+                    <h4 class="text-2xl font-bold mb-4 text-synapx-accent">Synapx</h4>
+                    <p class="text-gray-400 mb-4 text-sm">
+                        Enterprise Automation, Engineered for Flow.
+                    </p>
+                    <a href="mailto:contact@synapx.cloud" class="text-synapx-accent hover:text-cyan-400 text-sm">contact@synapx.cloud</a>
+                </div>
+
+                <div>
+                    <h5 class="text-lg font-semibold mb-4">Platform</h5>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-synapx-accent transition">Integration Hub</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">Process Automation</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">Service Intelligence</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">API Management</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="text-lg font-semibold mb-4">Company</h5>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-synapx-accent transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">Careers</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">Client Stories</a></li>
+                        <li><a href="#" class="hover:text-synapx-accent transition">Blog</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="text-lg font-semibold mb-4">Ready to Automate?</h5>
+                    <p class="text-gray-400 mb-6 text-sm">
+                        Talk to an expert about unifying your enterprise systems.
+                    </p>
+                    <a href="#demo" class="inline-block px-6 py-2 bg-synapx-accent text-white text-base font-bold rounded-full hover:bg-cyan-600 transition duration-300">
+                        Get Started
+                    </a>
+                </div>
+            </div>
+
+            <div class="text-center text-gray-500 text-xs mt-8">
+                &copy; 2025 Synapx, Inc. All rights reserved. | <a href="#" class="hover:text-synapx-accent">Privacy Policy</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        function initDataStream() {
+            const canvas = document.getElementById('dataStreamCanvas'); 
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let animationFrameId;
+
+            // --- Configuration Constants ---
+            const ACCENT_COLOR = '#06b6d4'; 
+            const RAW_DATA_COLOR = 'rgba(30, 41, 59, 0.2)'; 
+            const INSIGHT_LIFETIME = 320; 
+            const PARTICLE_COUNT = 120;
+            const PROCESSING_X_RATIO = 0.5; 
+            const MAX_START_OFFSET = 400; 
+            // FIXED: Increased interval to reduce the quantity of generated texts
+            const INSIGHT_SPAWN_INTERVAL = 800; // Milliseconds (was 400)
+            const INSIGHT_VELOCITY = 0.6; 
+            const MIN_Y_SPACING = 30; 
+            const LINE_PULSE_SPEED = 0.005; // Speed for sin function to control pulsing
+
+            const INSIGHT_MESSAGES = [
+                { msg: "Efficiency +20%", color: '#10b981' }, 
+                { msg: "Latency -15ms", color: ACCENT_COLOR }, 
+                { msg: "Risk Score -5", color: '#ef4444' }, 
+                { msg: "Sales Validated", color: '#f59e0b' }, 
+                { msg: "SLA Compliant", color: '#3b82f6' }, 
+                { msg: "Inventory Optimized", color: '#10b981' }, 
+                { msg: "Support Ticket Resolved", color: ACCENT_COLOR }, 
+                { msg: "Forecast Accuracy +10%", color: '#f59e0b' }, 
+                { msg: "Procurement Approved", color: '#3b82f6' }, 
+                { msg: "System Health: Optimal", color: '#10b981' }, 
+                { msg: "Data Cleansed", color: ACCENT_COLOR }, 
+                { msg: "Security Alert: Clear", color: '#10b981' },
+            ];
+
+            let processingX; 
+            let particles = [];
+            let lastSpawnTime = 0;
+            let lastInsightY = -100;
+
+            /**
+             * Resizes the canvas to fit its container and recalculates the processing line X position.
+             */
+            function resizeCanvas() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+                processingX = canvas.width * PROCESSING_X_RATIO;
+            }
+
+            /**
+             * Resets a raw particle's position and speed for flow from left to right.
+             */
+            function resetRawParticle(p) {
+                p.x = -MAX_START_OFFSET + Math.random() * MAX_START_OFFSET; 
+                p.y = Math.random() * canvas.height;
+                p.size = 1.5 + Math.random() * 1.0;
+                p.vx = 2.0 + Math.random() * 2.5; 
+                p.vy = (Math.random() - 0.5) * 0.5;
+                p.type = 'raw';
+                p.color = RAW_DATA_COLOR; 
+            }
+            
+            /**
+             * Creates a new 'insight' particle with structured movement and text.
+             * @param {number} y - The starting Y position of the insight.
+             */
+            function createInsight(y) {
+                const data = INSIGHT_MESSAGES[Math.floor(Math.random() * INSIGHT_MESSAGES.length)];
+                
+                particles.push({
+                    type: 'insight',
+                    text: data.msg,
+                    color: data.color, 
+                    x: processingX + 5, 
+                    y: y,
+                    age: 0,
+                    lifetime: INSIGHT_LIFETIME,
+                    vx: INSIGHT_VELOCITY + Math.random() * 0.2, 
+                    // FIXED: Reduced vertical fluctuation by multiplying by a smaller number (4)
+                    yTarget: y + (Math.random() - 0.5) * 4, 
+                });
+                lastInsightY = y;
+            }
+
+            /**
+             * Utility function to draw a rounded rectangle.
+             */
+            function drawRoundRect(x, y, width, height, radius) {
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.lineTo(x + width - radius, y);
+                ctx.arcTo(x + width, y, x + width, y + radius, radius);
+                ctx.lineTo(x + width, y + height - radius);
+                ctx.arcTo(x + width, y + height, x + width - radius, y + height, radius);
+                ctx.lineTo(x + radius, y + height);
+                ctx.arcTo(x, y + height, x, y + height - radius, radius);
+                ctx.lineTo(x, y + radius);
+                ctx.arcTo(x, y, x + radius, y, radius);
+                ctx.closePath();
+            }
+
+
+            // --- Initialization ---
+            resizeCanvas();
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const p = {};
+                resetRawParticle(p);
+                p.x = Math.random() * processingX; 
+                particles.push(p);
+            }
+            
+            // --- Main Animation Loop ---
+            function draw(time) {
+                ctx.clearRect(0, 0, canvas.width, canvas.height); 
+                
+                // 1. Draw the central processing line (The Synapx Core)
+                ctx.beginPath();
+                ctx.moveTo(processingX, 0);
+                ctx.lineTo(processingX, canvas.height);
+                ctx.strokeStyle = ACCENT_COLOR;
+                ctx.lineWidth = 4;
+                
+                // PULSING LINE EFFECT
+                const pulse = Math.sin(time * LINE_PULSE_SPEED) * 0.5 + 0.5; // Sine wave from 0 to 1
+                ctx.globalAlpha = 0.5 + pulse * 0.3; // Alpha modulation (0.5 to 0.8)
+                ctx.shadowColor = ACCENT_COLOR;
+                ctx.shadowBlur = 8 + pulse * 7; // Blur modulation (8 to 15)
+                
+                ctx.stroke();
+                ctx.shadowBlur = 0; 
+                ctx.globalAlpha = 1.0;
+
+                // 2. Insight Spawning Logic
+                if (time - lastSpawnTime > INSIGHT_SPAWN_INTERVAL) {
+                     // Find a raw particle near the line to use its Y position
+                     const nearLine = particles.find(p => p.type === 'raw' && p.x > processingX - 20 && p.x < processingX);
+                     
+                     if (nearLine) {
+                         const yPos = nearLine.y;
+                         // Ensure enough vertical spacing to prevent overlap
+                         if (Math.abs(yPos - lastInsightY) > MIN_Y_SPACING) {
+                            createInsight(yPos);
+                            lastSpawnTime = time;
+                         }
+                     }
+                }
+
+                // 3. Update and Draw Particles
+                ctx.font = '500 12px Inter, sans-serif'; 
+                ctx.textAlign = 'center';
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+
+                    if (p.type === 'raw') {
+                        // Update position
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        // FIX: Reset raw particles when they reach or cross the processing line.
+                        if (p.x >= processingX) {
+                            resetRawParticle(p);
+                            continue; 
+                        }
+
+                        // Draw particle (small dot)
+                        ctx.fillStyle = p.color;
+                        let alpha = 0.8;
+
+                        // Create a "fade-out" effect near the processing line
+                        if (p.x > processingX - 50 && p.x < processingX) {
+                            const dist = processingX - p.x;
+                            alpha = 1 - (dist / 50); 
+                        }
+                        
+                        ctx.globalAlpha = alpha;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+
+                    } else if (p.type === 'insight') {
+                        // Insight is moving right from the processing line
+                        p.age++;
+                        if (p.age > p.lifetime || p.x > canvas.width + 10) {
+                            particles.splice(i, 1);
+                            continue;
+                        }
+
+                        // Horizontal movement (constant speed)
+                        p.x += p.vx; 
+                        
+                        // Vertical dampening towards yTarget
+                        const dy = p.yTarget - p.y;
+                        p.y += dy * 0.05;
+
+                        // Calculate fade based on age and proximity to right edge
+                        const fadeRatioAge = Math.min(1, p.age / 50, (p.lifetime - p.age) / 50);
+                        let fadeRatioEdge = 1;
+                        if (p.x > canvas.width * 0.75) {
+                            fadeRatioEdge = 1 - (p.x - canvas.width * 0.75) / (canvas.width * 0.25);
+                        }
+                        ctx.globalAlpha = 0.8 * fadeRatioAge * fadeRatioEdge; 
+
+                        // Draw Insight Box (Rounded rectangle)
+                        const paddingX = 10;
+                        const boxHeight = 24; 
+                        const textWidth = ctx.measureText(p.text).width;
+                        const boxWidth = textWidth + paddingX * 2;
+                        
+                        // Box position is set to p.x to ensure the left edge is clear of the central line
+                        const boxX = p.x; 
+                        const radius = 5;
+                        
+                        ctx.textAlign = 'left'; 
+
+                        ctx.fillStyle = p.color;
+                        
+                        ctx.shadowColor = 'rgba(0,0,0,0.15)'; 
+                        ctx.shadowBlur = 8; 
+                        
+                        // Draw the box starting at boxX
+                        drawRoundRect(boxX, p.y - boxHeight / 2, boxWidth, boxHeight, radius);
+                        ctx.fill();
+                        ctx.shadowBlur = 0; 
+
+                        // Draw the text inside the box
+                        ctx.fillStyle = 'white'; 
+                        ctx.globalAlpha = 1.0 * fadeRatioAge * fadeRatioEdge; 
+                        // Text is drawn starting from boxX + paddingX
+                        ctx.fillText(p.text, boxX + paddingX, p.y + boxHeight / 2 - 4); 
+
+                        // Reset text alignment for the next item (good practice)
+                        ctx.textAlign = 'center'; 
+                    }
+                }
+
+                animationFrameId = requestAnimationFrame(draw);
+            }
+
+            // Handle resize events
+            window.addEventListener('resize', resizeCanvas);
+
+            // Start the visualization
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            animationFrameId = requestAnimationFrame(draw);
+        }
+
+        // Initialize on window load
+        window.onload = initDataStream;
+    </script>
+</body>
+</html>
